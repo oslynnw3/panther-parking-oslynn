@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS vehicle;
 DROP TABLE IF EXISTS lot;
 DROP TABLE IF EXISTS user;
 
@@ -7,7 +8,15 @@ CREATE TABLE user (
     password_hash TEXT    NOT NULL,
     role          TEXT    NOT NULL DEFAULT 'driver' CHECK (role IN ('driver', 'admin'))
 );
-
+CREATE TABLE vehicle (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    plate TEXT NOT NULL UNIQUE,
+    make TEXT NOT NULL,
+    model TEXT NOT NULL,
+    color TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES user(id)
+);
 CREATE TABLE lot (
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     name     TEXT    NOT NULL UNIQUE,
