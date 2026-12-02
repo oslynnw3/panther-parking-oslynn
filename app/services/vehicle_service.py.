@@ -1,0 +1,47 @@
+
+from ..db import get_db
+
+
+def register_vehicle(user_id, plate, make, model, color):
+    plate = plate.strip().upper()
+    make = make.strip()
+    model = model.strip()
+    color = color.strip()
+
+    if not plate or not make or not model or not color:
+        raise ValueError("All vehicle fields are required.")
+
+    if not plate.isalnum() or len(plate) > 8:
+        raise ValueError(
+            "Enter a valid license plate (up to 8 letters or numbers)."
+        )
+
+    db = get_db()
+
+    existing = db.execute(
+        "SELECT id FROM vehicle WHERE plate = ?",
+        (plate,)
+    ).fetchone()
+
+    if existing:
+        raise ValueError("This plate is already registered.")
+
+    cursor = db.execute(
+        """
+        INSERT INTO vehicle (user_id, plate, make, model, color)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (user_id, plate, make, model, color)
+    )
+
+    db.commit()
+    return cursor.lastrowid
+
+
+def vehicles_for_user(user_id):
+    rows = get_db().execute(
+        "SELECT * FROM vehicle WHERE user_id = ? ORDER BY id DESC",
+        (user_id,)
+    ).fetchall()
+
+    return [dict(row) for row in rows]
